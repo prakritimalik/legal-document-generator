@@ -17,7 +17,7 @@ import { redirect } from 'next/navigation'
 // redirect() from next/navigation works in Server Components.
 // It immediately stops rendering and sends the browser to a different URL.
 
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 // We import authOptions so getServerSession knows how to decode our JWT cookie.
 // Without passing authOptions, it can't read our custom session fields (like user.id).
 

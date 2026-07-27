@@ -17,9 +17,8 @@
 
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import path from 'path'
 
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 // authOptions tells getServerSession how our JWT token is structured,
 // so it can decode session.user.id correctly.
 
@@ -70,16 +69,13 @@ export async function GET() {
     // -------------------------------------------------------------------------
     // Step 3: Shape the response
     // -------------------------------------------------------------------------
-    // We don't want to return the raw DB row (it has filePath, answers, etc.).
+    // We don't want to return the raw DB row (it has answers, etc.).
     // Instead we map over the results and return only what the frontend needs.
-    //
-    // path.basename() extracts just the filename from the full file path.
-    // e.g. "/generated/demand-letter-2024-01-15.docx" → "demand-letter-2024-01-15.docx"
-    // This is what we'll use to build the download URL on the frontend.
+    // `id` is what the download route uses to regenerate the file on demand.
     const result = documents.map((doc) => ({
       id: doc.id,
       createdAt: doc.createdAt,
-      fileName: path.basename(doc.filePath), // Just the filename, not the full path
+      fileName: doc.fileName,
       templateName: doc.template.name,        // e.g. "Demand Letter"
     }))
 

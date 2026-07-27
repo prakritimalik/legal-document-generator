@@ -5,21 +5,25 @@
 //   2. Checks the session — only logged-in users can generate documents
 //   3. Loads the template from the database
 //   4. Builds a .docx file (via lib/docx.ts, shared with the guest route)
-//   5. Saves the .docx file to disk in the /generated folder
-//   6. Saves a record to the GeneratedDocument table in the database
-//   7. Returns { success, filePath, fileName } so the frontend can show a download link
+//   5. Saves a record to the GeneratedDocument table in the database
+//   6. Returns { success, id, fileName } so the frontend can show a download link
+//
+// NOTE: the .docx bytes themselves are NOT persisted anywhere — only
+// templateId + answers are saved. The download route regenerates the exact
+// same file on demand via renderTemplateToDocx. This app runs on serverless
+// functions (Netlify), where local disk is ephemeral and not shared between
+// invocations, so writing the file here and reading it back in a later
+// request would not reliably work.
 //
 // This is the authenticated, persisted counterpart to
 // /api/documents/generate-guest — that route builds the same kind of
-// document but skips steps 5 and 6 entirely (no disk write, no DB row)
-// since there's no account to attach the history to.
+// document but skips step 5 entirely (no DB row) since there's no account
+// to attach the history to.
 
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { buildDocxFileName, renderTemplateToDocx } from '@/lib/docx'
-import fs from 'fs/promises'
-import path from 'path'
 
 export async function POST(req: Request) {
   try {
@@ -71,46 +75,35 @@ export async function POST(req: Request) {
     // -------------------------------------------------------------------------
     // STEP 4: Fill in the template and build the .docx buffer
     // -------------------------------------------------------------------------
-    const buffer = await renderTemplateToDocx(template.templateBody, answers)
+    // We render it now purely to validate the template/answers combination
+    // still produces a valid document before we save the DB row — the bytes
+    // themselves aren't kept.
+    await renderTemplateToDocx(template.templateBody, answers)
 
-    // -------------------------------------------------------------------------
-    // STEP 5: Save the .docx file to disk
-    // -------------------------------------------------------------------------
     const fileName = buildDocxFileName(template.name)
 
-    // path.join builds an absolute path to the generated/ folder.
-    // __dirname would not work in Next.js App Router — instead we use
-    // process.cwd() which is always the root of the Next.js project.
-    const generatedDir = path.join(process.cwd(), 'generated')
-    const filePath = path.join(generatedDir, fileName)
-
-    // Make sure the generated/ directory exists (create it if it doesn't)
-    await fs.mkdir(generatedDir, { recursive: true })
-
-    // Write the binary buffer to disk as a .docx file
-    await fs.writeFile(filePath, buffer)
-
     // -------------------------------------------------------------------------
-    // STEP 6: Save a record to the GeneratedDocument table
+    // STEP 5: Save a record to the GeneratedDocument table
     // -------------------------------------------------------------------------
-    // This lets us show the user a history of documents they've generated.
-    // We store the userId so we can filter by user later (security!).
-    await prisma.generatedDocument.create({
+    // This lets us show the user a history of documents they've generated,
+    // and lets the download route regenerate the .docx on demand from
+    // templateId + answers.
+    const created = await prisma.generatedDocument.create({
       data: {
         userId,       // who generated this document (from the session)
         templateId,   // which template was used
         answers,      // the user's answers (stored as JSON in the DB)
-        filePath,     // full path on disk so we can serve the file later
+        fileName,     // display name used to build the download URL
       },
     })
 
     // -------------------------------------------------------------------------
-    // STEP 7: Return success + info the frontend needs to show a download link
+    // STEP 6: Return success + info the frontend needs to show a download link
     // -------------------------------------------------------------------------
     return Response.json({
       success: true,
-      filePath,    // full disk path (useful for debugging)
-      fileName,    // just the filename — used to build the download URL
+      id: created.id, // used to build /api/documents/download?id=...
+      fileName,        // just the filename — used for the download attribute
     })
 
   } catch (error) {

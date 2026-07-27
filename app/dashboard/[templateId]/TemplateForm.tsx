@@ -74,6 +74,11 @@ export default function TemplateForm({ questions, templateId, templateBody, init
   // STATE: if the server returns a filename, we store it here.
   const [downloadFileName, setDownloadFileName] = useState<string | null>(null)
 
+  // STATE: the saved document's id — used to build the download URL for the
+  // authenticated (non-guest) flow, since the download route regenerates the
+  // .docx on demand from templateId + answers rather than reading a saved file.
+  const [downloadDocumentId, setDownloadDocumentId] = useState<string | null>(null)
+
   // STATE: guest mode gets the .docx bytes directly in the response instead
   // of a filename to build a /download URL from — this holds the blob URL
   // for that file so the "Download" link and the auto-download both work.
@@ -138,6 +143,7 @@ export default function TemplateForm({ questions, templateId, templateBody, init
 
     setFieldErrors({})
     setDownloadFileName(null)
+    setDownloadDocumentId(null)
     if (guestDownloadUrl) {
       URL.revokeObjectURL(guestDownloadUrl)
       setGuestDownloadUrl(null)
@@ -184,6 +190,7 @@ export default function TemplateForm({ questions, templateId, templateBody, init
         }
 
         setDownloadFileName(data.fileName)
+        setDownloadDocumentId(data.id)
       }
 
     } catch (err) {
@@ -288,7 +295,7 @@ export default function TemplateForm({ questions, templateId, templateBody, init
                 href={
                   guestMode
                     ? guestDownloadUrl ?? '#'
-                    : `/api/documents/download?file=${encodeURIComponent(downloadFileName)}`
+                    : `/api/documents/download?id=${downloadDocumentId ?? ''}`
                 }
                 download={downloadFileName}
                 className={buttonStyles('primary', 'sm')}

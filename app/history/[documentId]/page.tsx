@@ -22,7 +22,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import TemplateForm from '@/app/dashboard/[templateId]/TemplateForm'
 import Nav from '@/app/components/Nav'

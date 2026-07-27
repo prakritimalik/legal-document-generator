@@ -18,11 +18,10 @@
 
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
-import path from 'path'
 import Link from 'next/link'
 import { Download, FileStack, Pencil } from 'lucide-react'
 
-import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import Nav from '@/app/components/Nav'
 import { Badge, Card } from '@/app/components/ui'
@@ -119,7 +118,7 @@ export default async function HistoryPage() {
           {/* ---------------------------------------------------------------- */}
           <div className="sm:hidden flex flex-col gap-3">
             {documents.map((doc) => {
-              const fileName = path.basename(doc.filePath)
+              const fileName = doc.fileName
               const partyLabel = getPartyLabel(doc)
               const formattedDate = new Date(doc.createdAt).toLocaleDateString('en-US', {
                 year: 'numeric',
@@ -141,7 +140,7 @@ export default async function HistoryPage() {
                   <p className="text-sm text-gray-500 dark:text-gray-400">{formattedDate}</p>
                   <div className="flex items-center gap-3 pt-1">
                     <a
-                      href={`/api/documents/download?file=${encodeURIComponent(fileName)}`}
+                      href={`/api/documents/download?id=${doc.id}`}
                       aria-label="Download document"
                       title="Download"
                       className="p-2 rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 transition-colors"
@@ -193,8 +192,7 @@ export default async function HistoryPage() {
               {/* Table body — one row per document */}
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {documents.map((doc) => {
-                  // path.basename() strips the directory prefix from filePath.
-                  const fileName = path.basename(doc.filePath)
+                  const fileName = doc.fileName
                   const partyLabel = getPartyLabel(doc)
 
                   const formattedDate = new Date(doc.createdAt).toLocaleDateString('en-US', {
@@ -230,7 +228,7 @@ export default async function HistoryPage() {
 
                           {/* PRIMARY ACTION: Download the existing .docx file. */}
                           <a
-                            href={`/api/documents/download?file=${encodeURIComponent(fileName)}`}
+                            href={`/api/documents/download?id=${doc.id}`}
                             aria-label="Download document"
                             title="Download"
                             className="p-2 rounded-lg text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-500/10 transition-colors"
