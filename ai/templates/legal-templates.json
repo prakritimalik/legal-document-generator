@@ -1,0 +1,158 @@
+[
+  {
+    "name": "Civil Complaint",
+    "category": "Litigation",
+    "description": "Initiatory pleading for filing a civil lawsuit in a U.S. state trial court.",
+    "questions": [
+      {
+        "id": "plaintiff_name",
+        "label": "What is the plaintiff's full legal name?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "defendant_name",
+        "label": "What is the defendant's full legal name?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "court_name",
+        "label": "What is the name and county of the court (e.g., Superior Court of California, County of Los Angeles)?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "cause_of_action",
+        "label": "What is the cause of action (e.g., Breach of Contract, Collection of Debt)?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "facts_of_the_case",
+        "label": "Briefly state the material facts giving rise to the complaint.",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "id": "relief_sought",
+        "label": "What specific relief or remedy is the plaintiff seeking from the court?",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "id": "plaintiff_counsel",
+        "label": "What is the full name and State Bar number of plaintiff's counsel?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "filing_date",
+        "label": "What is the date of filing?",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "template_body": "{{court_name}}\n\n{{plaintiff_name}},\n    Plaintiff,\n\nv.                                        Case No. ___________\n\n{{defendant_name}},\n    Defendant.\n\n____________________________________/\n\nCOMPLAINT\n\nPlaintiff {{plaintiff_name}}, by and through undersigned counsel, alleges as follows:\n\nPARTIES\n\n1. Plaintiff {{plaintiff_name}} is an individual over the age of eighteen, with an address where service of process may be effected.\n\n2. Defendant {{defendant_name}} may be served with the summons and complaint at their address of record.\n\nFACTS\n\n{{facts_of_the_case}}\n\nCAUSE OF ACTION\n\nThe foregoing facts constitute a valid cause of action for {{cause_of_action}} against the defendant, entitling plaintiff to the relief prayed for herein.\n\nPRAYER FOR RELIEF\n\nWHEREFORE, Plaintiff respectfully requests that this Court enter judgment against Defendant as follows:\n\n{{relief_sought}}\n\nPlaintiff further prays for such other and further relief as the Court deems just and proper.\n\nDated: {{filing_date}}\n\n                        Respectfully submitted,\n\n                        {{plaintiff_counsel}}\n                        Attorney for Plaintiff\n\nCopy furnished:\n{{defendant_name}}\nDefendant"
+  },
+  {
+    "name": "Demand Letter",
+    "category": "Pre-Litigation",
+    "description": "Formal written demand requiring a party to fulfill an obligation or face legal action.",
+    "questions": [
+      {
+        "id": "sender_name",
+        "label": "What is the full name of the person or entity sending the demand?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "recipient_name",
+        "label": "What is the full name of the person or entity receiving the demand?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "recipient_address",
+        "label": "What is the complete address of the recipient?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "nature_of_obligation",
+        "label": "What is the nature of the obligation or claim (e.g., unpaid invoice, breach of contract)?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "amount_or_demand",
+        "label": "What is the specific amount owed or act demanded (state in full detail)?",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "id": "compliance_deadline",
+        "label": "How many days is the recipient given to comply (e.g., 10 days, 30 days)?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "letter_date",
+        "label": "What is the date of this demand letter?",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "template_body": "{{letter_date}}\n\n{{recipient_name}}\n{{recipient_address}}\n\nDear {{recipient_name}},\n\nRE: FORMAL DEMAND -- {{nature_of_obligation}}\n\nThis letter is sent on behalf of {{sender_name}} regarding the above-referenced matter.\n\nDEMAND\n\nDespite repeated requests, you have failed and refused, and continue to fail and refuse, to satisfy the following obligation owed to {{sender_name}}:\n\n{{amount_or_demand}}\n\nYour continued failure to satisfy this obligation constitutes a breach of your legal duty and has caused damage to {{sender_name}}.\n\nACTION REQUIRED\n\nDemand is hereby made that you fully satisfy the above obligation within {{compliance_deadline}} days of the date of this letter.\n\nNOTICE\n\nIf you fail to comply within the stated period, {{sender_name}} will pursue all available legal remedies, including but not limited to filing a civil action, without further notice, and will seek recovery of all applicable damages, costs, and attorney's fees.\n\nThis letter is written without prejudice to any other rights or remedies available to {{sender_name}}, all of which are expressly reserved.\n\nGovern yourself accordingly.\n\n                        Sincerely,\n\n                        {{sender_name}}"
+  },
+  {
+    "name": "Affidavit",
+    "category": "Sworn Statement",
+    "description": "General-purpose sworn statement executed before a notary public in the United States.",
+    "questions": [
+      {
+        "id": "affiant_name",
+        "label": "What is the affiant's full legal name?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "affiant_age",
+        "label": "What is the affiant's age?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "affiant_address",
+        "label": "What is the affiant's complete residential address?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "affidavit_purpose",
+        "label": "What is the purpose or subject of this affidavit (e.g., lost document, identity, residency)?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "affidavit_statements",
+        "label": "State the facts or declarations to be attested to in this affidavit.",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "id": "execution_place",
+        "label": "In what city and state is this affidavit being executed?",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "execution_date",
+        "label": "What is the date of execution?",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "template_body": "STATE OF ___________\nCOUNTY OF __________\n\nAFFIDAVIT OF {{affiant_name}}\n\nI, {{affiant_name}}, age {{affiant_age}}, residing at {{affiant_address}}, being first duly sworn upon oath, depose and state as follows:\n\n1. I am over the age of eighteen and competent to testify to the matters stated herein, which are based on my personal knowledge.\n\n2. I am executing this affidavit for the purpose of {{affidavit_purpose}}.\n\n{{affidavit_statements}}\n\nFURTHER AFFIANT SAYETH NAUGHT.\n\n\n                        ___________________________\n                        {{affiant_name}}\n                        Affiant\n\nSubscribed and sworn to before me this {{execution_date}}, at {{execution_place}}, by {{affiant_name}}, who is personally known to me or has produced satisfactory evidence of identification.\n\n\n                        ___________________________\n                        Notary Public\n                        My Commission Expires: ___________"
+  }
+]
